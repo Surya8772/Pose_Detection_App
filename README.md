@@ -1,4 +1,4 @@
-# pose_with_images
+# Pose_Detection_App
 
 A new Flutter project.
 
