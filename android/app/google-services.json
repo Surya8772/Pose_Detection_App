@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "998804682829",
+    "project_id": "posedetectionapp-930ed",
+    "storage_bucket": "posedetectionapp-930ed.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:998804682829:android:3a18b55ef71e0b320ac404",
+        "android_client_info": {
+          "package_name": "com.example.posedetectionapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA89tBZEiMcxBg2qwsuaP-M2D7LhR7cSUI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

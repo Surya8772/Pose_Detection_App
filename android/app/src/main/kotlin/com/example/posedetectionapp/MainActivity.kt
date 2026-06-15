@@ -1,4 +1,4 @@
-package com.example.pose_with_images
+package com.example.posedetectionapp
 
 import io.flutter.embedding.android.FlutterActivity
 
