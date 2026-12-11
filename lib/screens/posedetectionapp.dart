@@ -10,12 +10,19 @@ import 'package:posedetectionapp/utils/pose_utils.dart';
 import 'package:posedetectionapp/utils/tts_services.dart';
 import 'package:posedetectionapp/utils/pose_painter.dart';
 import 'package:posedetectionapp/screens/profile_page.dart';
+import 'yoga_poses_page.dart';
 
 class PoseDetectionPage extends StatefulWidget {
-  const PoseDetectionPage({super.key});
+  final String? selectedPose;
+
+  const PoseDetectionPage({
+    super.key,
+    this.selectedPose,
+  });
 
   @override
-  State<PoseDetectionPage> createState() => _PoseDetectionPageState();
+  State<PoseDetectionPage> createState() =>
+      _PoseDetectionPageState();
 }
 
 class _PoseDetectionPageState extends State<PoseDetectionPage> {
@@ -89,9 +96,16 @@ class _PoseDetectionPageState extends State<PoseDetectionPage> {
         poseFeedback =
         "No Pose Detected. Ensure full body is visible and well lit.";
       } else {
-        final result = evaluatePosture(poses.first);
+        final result = widget.selectedPose != null
+            ? evaluateYogaPose(
+          poses.first,
+          widget.selectedPose!,
+        )
+            : evaluatePosture(poses.first);
+
         poseScore = result.score;
         poseFeedback = result.feedback;
+
         TTSService.speak(poseFeedback);
       }
     } catch (e) {
@@ -155,6 +169,44 @@ class _PoseDetectionPageState extends State<PoseDetectionPage> {
 
       body: Column(
         children: [
+          // Yoga Poses button
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 10,
+            ),
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const YogaPosesPage(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.self_improvement),
+              label: const Text('Yoga Poses'),
+            ),
+          ),
+
+          // Selected pose / normal pose detection title
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 4,
+              bottom: 8,
+            ),
+            child: Text(
+              widget.selectedPose == null
+                  ? 'Pose Detection'
+                  : 'Evaluating: ${widget.selectedPose}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+
           Expanded(
             child: Center(
               child: processing
@@ -165,11 +217,16 @@ class _PoseDetectionPageState extends State<PoseDetectionPage> {
                   width: renderedImage!.width.toDouble(),
                   height: renderedImage!.height.toDouble(),
                   child: CustomPaint(
-                    painter: PosePainter(renderedImage!, poses),
+                    painter: PosePainter(
+                      renderedImage!,
+                      poses,
+                    ),
                   ),
                 ),
               )
-                  : Image.asset('assets/images/bg.jpg'),
+                  : Image.asset(
+                'assets/images/bg.jpg',
+              ),
             ),
           ),
 

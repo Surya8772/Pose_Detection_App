@@ -1,6 +1,7 @@
 # Miscellaneous
 *.class
 *.log
+structure.txt
 *.pyc
 *.swp
 .DS_Store

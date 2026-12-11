@@ -31,52 +31,120 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> loadUserData() async {
     try {
+      final currentUser = FirebaseAuth.instance.currentUser;
+
+      debugPrint("LOGGED-IN UID: ${currentUser?.uid}",);
+      debugPrint("LOGGED-IN EMAIL: ${currentUser?.email}",);
+
+      if (currentUser == null) {
+        debugPrint("❌ No Firebase user is currently logged in.");
+        setState(() => loading = false);
+        return;
+      }
+
       final doc = await FirebaseFirestore.instance
           .collection("users")
-          .doc(user!.uid)
+          .doc(currentUser.uid)
           .get();
 
-      final data = doc.data();
+      debugPrint("DOCUMENT EXISTS: ${doc.exists}");
+      debugPrint("PROFILE DATA: ${doc.data()}");
 
-      if (data != null) {
-        nameController.text = data["name"] ?? "";
-        phoneController.text = data["mobile"] ?? "";
-        heightController.text = (data["height_cm"] ?? "").toString();
-        weightController.text = (data["weight_kg"] ?? "").toString();
+      if (doc.exists) {
+        final data = doc.data();
 
-        gender = data["gender"] ?? "Male";
-        goal = data["goal"] ?? "Maintain Same Body";
+        if (data != null) {
+          nameController.text =
+              data["name"]?.toString() ?? "";
+
+          phoneController.text =
+              data["mobile"]?.toString() ?? "";
+
+          heightController.text =
+              data["height_cm"]?.toString() ?? "";
+
+          weightController.text =
+              data["weight_kg"]?.toString() ?? "";
+
+          gender =
+              data["gender"]?.toString() ?? "Male";
+
+          goal =
+              data["goal"]?.toString() ?? "Maintain Same Body";
+
+        }
       }
     } catch (e) {
-      debugPrint("Error loading profile: $e");
+      debugPrint("❌ ERROR LOADING PROFILE: $e");
     }
 
-    setState(() => loading = false);
+    if (mounted) {
+      setState(() =>
+        loading = false);
+    }
   }
 
   Future<void> saveProfile() async {
-    setState(() => saving = true);
+    final currentUser = FirebaseAuth.instance.currentUser;
 
-    await FirebaseFirestore.instance
-        .collection("users")
-        .doc(user!.uid)
-        .update({
-      "name": nameController.text.trim(),
-      "mobile": phoneController.text.trim(),
-      "height_cm": int.tryParse(heightController.text.trim()) ?? 0,
-      "weight_kg": int.tryParse(weightController.text.trim()) ?? 0,
-      "gender": gender,
-      "goal": goal,
-      "updatedAt": FieldValue.serverTimestamp(),
+    if (currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("User is not logged in"),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      saving = true;
     });
 
-    setState(() => saving = false);
+    try {
+      await FirebaseFirestore.instance
+          .collection("users")
+          .doc(currentUser.uid)
+          .set(
+        {
+          "name": nameController.text.trim(),
+          "mobile": phoneController.text.trim(),
+          "height_cm":
+          int.tryParse(heightController.text.trim()) ?? 0,
+          "weight_kg":
+          int.tryParse(weightController.text.trim()) ?? 0,
+          "gender": gender,
+          "goal": goal,
+          "updatedAt": FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
 
-    if (!mounted) return;
+      debugPrint("✅ Profile saved successfully");
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Profile updated successfully")),
-    );
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Profile updated successfully"),
+        ),
+      );
+    } catch (e) {
+      debugPrint("❌ Error saving profile: $e");
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error saving profile: $e"),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          saving = false;
+        });
+      }
+    }
   }
 
   Future<void> deleteAccount() async {
